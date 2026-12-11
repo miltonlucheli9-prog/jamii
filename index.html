@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<title>Jamii - Your Community</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f5;color:#172b2a}
+header{background:#0f766e;color:white;padding:22px 18px}
+header h1{margin:0;font-size:28px}
+header p{margin:5px 0 0}
+nav{display:flex;justify-content:space-around;background:white;padding:14px 3px;position:sticky;top:0;box-shadow:0 2px 5px #ddd}
+nav button{border:0;background:none;color:#0f766e;font-weight:bold;font-size:12px}
+main{padding:15px;max-width:650px;margin:auto}
+.card{background:white;padding:16px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 7px #ddd}
+h2{color:#0f766e;font-size:20px}
+input,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin:7px 0;font-size:15px}
+button.action{background:#0f766e;color:white;border:0;padding:11px 16px;border-radius:8px;font-weight:bold}
+.post{border-bottom:1px solid #eee;padding:12px 0}
+.muted{color:#718096;font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>🌍 Jamii</h1>
+<p>Your community, connected.</p>
+</header>
+
+<nav>
+<button onclick="show('home')">🏠 Home</button>
+<button onclick="show('groups')">👥 Groups</button>
+<button onclick="show('events')">📅 Events</button>
+<button onclick="show('profile')">👤 Profile</button>
+</nav>
+
+<main>
+<section id="home">
+<div class="card">
+<h2>Welcome to Jamii!</h2>
+<p>Connect, share and grow with your community.</p>
+</div>
+<div class="card">
+<h2>Create a post</h2>
+<textarea id="postText" placeholder="What's happening in your community?"></textarea>
+<button class="action" onclick="addPost()">Share post</button>
+</div>
+<div class="card">
+<h2>Community Feed</h2>
+<div id="feed"></div>
+</div>
+</section>
+
+<section id="groups" class="hidden">
+<div class="card">
+<h2>Community Groups</h2>
+<p>Find people who share your interests.</p>
+<div id="groupList">
+<div class="post">🌱 Farming Community <button class="action" onclick="join(this)">Join</button></div>
+<div class="post">🎓 Education Network <button class="action" onclick="join(this)">Join</button></div>
+<div class="post">💼 Business & Entrepreneurs <button class="action" onclick="join(this)">Join</button></div>
+<div class="post">⚽ Sports Community <button class="action" onclick="join(this)">Join</button></div>
+</div>
+</div>
+</section>
+
+<section id="events" class="hidden">
+<div class="card">
+<h2>Community Events</h2>
+<p>Discover and participate in local events.</p>
+<input id="eventName" placeholder="Event name">
+<input id="eventDate" type="date">
+<button class="action" onclick="addEvent()">Create event</button>
+<div id="eventList"></div>
+</div>
+</section>
+
+<section id="profile" class="hidden">
+<div class="card">
+<h2>Your Profile</h2>
+<input id="userName" placeholder="Your name">
+<input id="userLocation" placeholder="Your location">
+<textarea id="userBio" placeholder="Tell the community about yourself"></textarea>
+<button class="action" onclick="saveProfile()">Save profile</button>
+<div id="profileInfo"></div>
+</div>
+</section>
+</main>
+
+<script>
+function show(page){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(page).classList.remove('hidden');
+}
+function addPost(){
+let t=document.getElementById('postText');
+if(!t.value.trim())return;
+let posts=JSON.parse(localStorage.getItem('jamiiPosts')||'[]');
+posts.unshift({text:t.value,likes:0});
+localStorage.setItem('jamiiPosts',JSON.stringify(posts));
+t.value='';
+renderPosts();
+}
+function renderPosts(){
+let posts=JSON.parse(localStorage.getItem('jamiiPosts')||'[]');
+document.getElementById('feed').innerHTML=posts.map((p,i)=>
+`<div class="post"><p>${escapeText(p.text)}</p><button class="action" onclick="likePost(${i})">❤️ ${p.likes} Likes</button></div>`
+).join('')||'<p class="muted">No posts yet. Be the first to share!</p>';
+}
+function escapeText(s){
+let d=document.createElement('div');d.textContent=s;return d.innerHTML;
+}
+function likePost(i){
+let posts=JSON.parse(localStorage.getItem('jamiiPosts')||'[]');
+posts[i].likes++;
+localStorage.setItem('jamiiPosts',JSON.stringify(posts));
+renderPosts();
+}
+function join(btn){btn.textContent=btn.textContent==='Join'?'Joined ✓':'Join';}
+function addEvent(){
+let n=document.getElementById('eventName').value;
+let d=document.getElementById('eventDate').value;
+if(!n||!d)return;
+let events=JSON.parse(localStorage.getItem('jamiiEvents')||'[]');
+events.push({name:n,date:d});
+localStorage.setItem('jamiiEvents',JSON.stringify(events));
+document.getElementById('eventName').value='';
+renderEvents();
+}
+function renderEvents(){
+let events=JSON.parse(localStorage.getItem('jamiiEvents')||'[]');
+document.getElementById('eventList').innerHTML=events.map(e=>
+`<div class="post"><b>${escapeText(e.name)}</b><p>${escapeText(e.date)}</p><button class="action" onclick="alert('RSVP recorded on this device!')">RSVP</button></div>`
+).join('');
+}
+function saveProfile(){
+let p={name:document.getElementById('userName').value,location:document.getElementById('userLocation').value,bio:document.getElementById('userBio').value};
+localStorage.setItem('jamiiProfile',JSON.stringify(p));
+document.getElementById('profileInfo').textContent='Profile saved successfully!';
+}
+renderPosts();
+renderEvents();
+</script>
+</body>
+</html>
